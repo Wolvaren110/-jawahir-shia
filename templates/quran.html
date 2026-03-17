@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}القرآن الكريم — الجواهر الشيعية{% endblock %}
+{% block content %}
+<h1 class="page-title">القرآن الكريم</h1>
+<p class="section-desc">اختر السورة لقراءة آياتها. بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+
+<ul class="surah-list">
+    {% for surah in surahs %}
+    <li>
+        <a href="{{ url_for('surah_detail', surah_id=surah.id) }}">
+            <span class="surah-num">{{ surah.id }}</span>
+            <span class="surah-name">{{ surah.name }}</span>
+            <span class="surah-meta">{{ surah.verses_count }} آية — {{ surah.revelation }}</span>
+        </a>
+    </li>
+    {% endfor %}
+</ul>
+{% endblock %}

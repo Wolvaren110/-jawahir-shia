@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}الكتب الشيعية — الجواهر الشيعية{% endblock %}
+{% block content %}
+<h1 class="page-title">الكتب الشيعية</h1>
+<p class="section-desc">قراءة وتحميل الكتب الشيعية بصيغة PDF.</p>
+
+{% for book in books %}
+<div class="card book-card">
+    <div style="flex: 1; min-width: 200px;">
+        <h2 class="card-title">{{ book.title }}</h2>
+        <p class="card-meta">تأليف: {{ book.author }}</p>
+        <p>{{ book.description }}</p>
+        <div class="book-actions">
+            <a href="{{ url_for('static', filename='books/' + book.pdf) }}" class="btn btn-primary" target="_blank" rel="noopener">قراءة PDF</a>
+            <a href="{{ url_for('static', filename='books/' + book.pdf) }}" class="btn btn-gold" download>تحميل PDF</a>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<p class="section-desc" style="margin-top: 2rem; font-size: 0.9rem;">
+    ملاحظة: الملفات المرفقة هنا أسماء تجريبية. يمكنك وضع ملفات PDF الفعلية في مجلد <code>static/books/</code> وتعديل أسماء الملفات في التطبيق.
+</p>
+{% endblock %}

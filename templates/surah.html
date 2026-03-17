@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}سورة {{ surah.name }} — القرآن الكريم{% endblock %}
+{% block content %}
+<p style="margin-bottom: 1rem;">
+    <a href="{{ url_for('quran') }}" class="btn btn-primary">← العودة إلى السور</a>
+</p>
+<h1 class="page-title">سورة {{ surah.name }}</h1>
+<p class="section-desc">{{ surah.verses_count }} آية — {{ surah.revelation }}</p>
+
+<div class="verse-list">
+    {% for verse in verses %}
+    <div class="verse-block">
+        <span class="verse-num">{{ loop.index }}</span>
+        {{ verse }}
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

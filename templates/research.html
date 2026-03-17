@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}البحوث الشيعية — الجواهر الشيعية{% endblock %}
+{% block content %}
+<h1 class="page-title">البحوث الشيعية</h1>
+<p class="section-desc">مقالات وبحوث في العقيدة والفكر الشيعي من علماء ومفكرين.</p>
+
+{% for article in articles %}
+<article class="card article-card">
+    <h2 class="card-title">{{ article.title }}</h2>
+    <p class="card-meta">تأليف: {{ article.author }} — {{ article.date }}</p>
+    <p>{{ article.summary }}</p>
+    <a href="#" class="btn btn-primary" style="margin-top: 0.75rem;">قراءة البحث</a>
+</article>
+{% endfor %}
+{% endblock %}

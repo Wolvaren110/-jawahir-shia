@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}الأحاديث والروايات — الجواهر الشيعية{% endblock %}
+{% block content %}
+<h1 class="page-title">الأحاديث والروايات</h1>
+<p class="section-desc">مجموعة من الأحاديث المروية عن أهل البيت عليهم السلام مع ذكر المصدر.</p>
+
+{% for hadith in hadiths %}
+<div class="card hadith-item">
+    <p class="hadith-text">«{{ hadith.text }}»</p>
+    <p class="hadith-source">{{ hadith.source }} — {{ hadith.volume }}</p>
+    <p class="hadith-meta">{{ hadith.narrator }}</p>
+</div>
+{% endfor %}
+{% endblock %}

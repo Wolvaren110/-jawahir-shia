@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}الرئيسية — الجواهر الشيعية{% endblock %}
+{% block content %}
+<div class="hero">
+    <h1>الجواهر الشيعية</h1>
+    <p class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+    <p>مرحباً بكم في موقعكم للقرآن الكريم والأحاديث والبحوث والكتب الشيعية.</p>
+</div>
+
+<div class="sections-grid">
+    <a href="{{ url_for('quran') }}" class="section-card">
+        <span class="icon">📖</span>
+        <h2>القرآن الكريم</h2>
+        <p>عرض السور والآيات بتلاوة وترتيب مصحفي</p>
+    </a>
+    <a href="{{ url_for('hadith') }}" class="section-card">
+        <span class="icon">📜</span>
+        <h2>الأحاديث والروايات</h2>
+        <p>أحاديث المعصومين مع المصادر والرواة</p>
+    </a>
+    <a href="{{ url_for('research') }}" class="section-card">
+        <span class="icon">📚</span>
+        <h2>البحوث الشيعية</h2>
+        <p>مقالات وبحوث في الفكر والعقيدة الشيعية</p>
+    </a>
+    <a href="{{ url_for('books') }}" class="section-card">
+        <span class="icon">📕</span>
+        <h2>الكتب الشيعية</h2>
+        <p>قراءة وتحميل الكتب بصيغة PDF</p>
+    </a>
+</div>
+{% endblock %}
