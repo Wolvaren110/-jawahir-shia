@@ -7,12 +7,17 @@
 <h1 class="page-title">سورة {{ surah.name }}</h1>
 <p class="section-desc">{{ surah.verses_count }} آية — {{ surah.revelation }}</p>
 
-<div class="verse-list">
-    {% for verse in verses %}
-    <div class="verse-block">
-        <span class="verse-num">{{ loop.index }}</span>
-        {{ verse }}
-    </div>
-    {% endfor %}
+<div class="surah-reading">
+    {% if bismillah %}
+        <div class="bismillah-line">{{ bismillah }}</div>
+    {% endif %}
+    <p class="verses-paragraph">
+        {% for verse in verses %}
+            <span class="verse-text">{{ verse }}</span>
+            <span class="ayah-marker">(۝{{ loop.index }})</span>
+        {% endfor %}
+    </p>
+
+    <div class="surah-end">صدق الله العلي العظيم</div>
 </div>
 {% endblock %}

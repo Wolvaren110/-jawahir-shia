@@ -3,10 +3,93 @@
 موقع ديني إسلامي شيعي - تطبيق Flask
 """
 from flask import Flask, render_template
+import json
+import urllib.request
+import urllib.error
 import os
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'موقع-ديني-شيعي-عربي'
+
+# alquran.cloud API (نص عربي - مصحف عثماني، المتداول لقراءة حفص)
+API_BASE = "https://api.alquran.cloud/v1"
+API_EDITION_HAFS = "quran-uthmani"
+AR_BASMALA = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ"
+
+# كاش بسيط داخل الذاكرة لتقليل الاتصالات
+_SURAH_LIST_CACHE = None  # list[dict]
+_SURAH_DETAIL_CACHE = {}  # dict[int, dict]
+
+
+def _fetch_json(url: str, timeout_seconds: int = 12) -> dict:
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "jawahir-shia/1.0 (+https://localhost)",
+            "Accept": "application/json",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=timeout_seconds) as resp:
+        payload = resp.read().decode("utf-8", errors="replace")
+    return json.loads(payload)
+
+
+def get_surah_list():
+    global _SURAH_LIST_CACHE
+    if _SURAH_LIST_CACHE is not None:
+        return _SURAH_LIST_CACHE
+
+    try:
+        data = _fetch_json(f"{API_BASE}/surah")
+        surahs = []
+        for s in data.get("data", []):
+            surahs.append(
+                {
+                    "id": s.get("number"),
+                    "name": s.get("name"),
+                    "name_en": s.get("englishName"),
+                    "verses_count": s.get("numberOfAyahs"),
+                    "revelation": "مكية" if s.get("revelationType") == "Meccan" else "مدنية",
+                }
+            )
+        if surahs:
+            _SURAH_LIST_CACHE = surahs
+            return surahs
+    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, ValueError, json.JSONDecodeError):
+        pass
+
+    # فولباك: بيانات محلية (عينة)
+    _SURAH_LIST_CACHE = SURAHS
+    return _SURAH_LIST_CACHE
+
+
+def get_surah_detail_from_api(surah_id: int):
+    if surah_id in _SURAH_DETAIL_CACHE:
+        return _SURAH_DETAIL_CACHE[surah_id]
+
+    data = _fetch_json(f"{API_BASE}/surah/{surah_id}/{API_EDITION_HAFS}")
+    s = data.get("data") or {}
+    ayahs = s.get("ayahs") or []
+    verses = [a.get("text", "") for a in ayahs if a.get("text")]
+
+    surah = {
+        "id": s.get("number") or surah_id,
+        "name": s.get("name"),
+        "name_en": s.get("englishName"),
+        "verses_count": s.get("numberOfAyahs") or len(verses),
+        "revelation": "مكية" if s.get("revelationType") == "Meccan" else "مدنية",
+    }
+
+    bismillah = None
+    if surah_id != 1 and verses:
+        v0 = verses[0].strip()
+        if v0.startswith(AR_BASMALA):
+            bismillah = AR_BASMALA
+            verses[0] = v0[len(AR_BASMALA):].strip()
+
+    result = {"surah": surah, "verses": verses, "bismillah": bismillah}
+    _SURAH_DETAIL_CACHE[surah_id] = result
+    return result
 
 
 # بيانات السور (عينة)
@@ -104,17 +187,29 @@ def index():
 @app.route('/quran')
 def quran():
     """صفحة القرآن الكريم"""
-    return render_template('quran.html', surahs=SURAHS)
+    return render_template('quran.html', surahs=get_surah_list())
 
 
 @app.route('/quran/surah/<int:surah_id>')
 def surah_detail(surah_id):
     """تفاصيل سورة مع الآيات"""
-    surah = next((s for s in SURAHS if s["id"] == surah_id), None)
-    if not surah:
-        return render_template('404.html'), 404
-    verses = FATIHA_VERSES if surah_id == 1 else [f"الآية {i}" for i in range(1, min(surah["verses_count"], 11))]
-    return render_template('surah.html', surah=surah, verses=verses)
+    # محاولة الجلب من API (قراءة حفص عبر مصحف عثماني)
+    try:
+        api_result = get_surah_detail_from_api(surah_id)
+        surah = api_result["surah"]
+        verses = api_result["verses"]
+        bismillah = api_result.get("bismillah")
+        if not verses or not surah.get("name"):
+            raise ValueError("Empty surah data")
+        return render_template('surah.html', surah=surah, verses=verses, bismillah=bismillah)
+    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, ValueError, json.JSONDecodeError):
+        # فولباك: البيانات المحلية
+        surah = next((s for s in SURAHS if s["id"] == surah_id), None)
+        if not surah:
+            return render_template('404.html'), 404
+        verses = FATIHA_VERSES if surah_id == 1 else [f"الآية {i}" for i in range(1, min(surah["verses_count"], 11))]
+        bismillah = None if surah_id == 1 else AR_BASMALA
+        return render_template('surah.html', surah=surah, verses=verses, bismillah=bismillah)
 
 
 @app.route('/hadith')
